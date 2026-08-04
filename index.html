@@ -1,509 +1,893 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <title>SaaS Rateio Transporte Universitário</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Sistema de gestão e rateio de transporte universitário com relatórios, histórico e exportação para PDF." />
+:root {
+  --bg: #030712;
+  --panel: rgba(10, 16, 31, 0.96);
+  --panel-2: rgba(15, 23, 42, 0.94);
+  --primary: #67e8f9;
+  --primary-soft: rgba(103, 232, 249, 0.16);
+  --primary-strong: #22d3ee;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --card-bg: linear-gradient(135deg, rgba(8, 15, 31, 0.98), rgba(15, 23, 42, 0.96));
+  --border: rgba(103, 232, 249, 0.16);
+  --danger: #fb7185;
+  --success: #34d399;
+  --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
 
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <aside class="sidebar">
-    <div class="sidebar-logo">
-      <div class="sidebar-logo-icon">R</div>
-      <div class="sidebar-logo-text">RateioBus SaaS</div>
-    </div>
+body {
+  background:
+    radial-gradient(circle at 10% 20%, rgba(103, 232, 249, 0.16), transparent 24%),
+    radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.22), transparent 28%),
+    linear-gradient(135deg, #020617 0%, #07111f 45%, #0f172a 100%);
+  color: var(--text);
+  display: flex;
+  min-height: 100vh;
+  line-height: 1.5;
+  overflow-x: hidden;
+  animation: fadeIn 0.6s ease;
+}
 
-    <div class="sidebar-section-title">Navegação</div>
-    <ul class="sidebar-nav">
-      <li><button class="sidebar-link active" data-section="dashboard">
-        <span class="icon">📊</span> Dashboard
-      </button></li>
-      <li><button class="sidebar-link" data-section="rateio">
-        <span class="icon">🧮</span> Rateio
-      </button></li>
-      <li><button class="sidebar-link" data-section="relatorio">
-        <span class="icon">📑</span> Relatórios
-      </button></li>
-      <li><button class="sidebar-link" data-section="historico">
-        <span class="icon">🕒</span> Histórico
-      </button></li>
-    </ul>
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
-    <div class="sidebar-section-title">Sistema</div>
-    <ul class="sidebar-nav">
-      <li><button class="sidebar-link" id="btn-export-pdf">
-        <span class="icon">📄</span> Exportar PDF
-      </button></li>
-      <li><button class="sidebar-link" id="btn-reset">
-        <span class="icon">⚠️</span> Limpar LocalStorage
-      </button></li>
-    </ul>
+/* SIDEBAR */
+.sidebar {
+  width: 288px;
+  background: linear-gradient(180deg, rgba(2, 6, 23, 0.98), rgba(8, 15, 32, 0.96));
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-right: 1px solid rgba(103, 232, 249, 0.16);
+  backdrop-filter: blur(18px);
+  box-shadow: 18px 0 42px rgba(0, 0, 0, 0.32);
+}
 
-    <div class="sidebar-footer">
-      <div>Versão 1.0 • Comercial</div>
-      <div class="mt-8 text-xs">Desenvolvido para gestão de rateio de transporte universitário.</div>
-    </div>
-  </aside>
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 32px;
+}
 
-  <main class="main">
-    <header class="topbar">
-      <div class="topbar-left">
-        <div class="topbar-title">Gestão de Rateio</div>
-        <div class="topbar-subtitle">Controle financeiro de transporte universitário com rotas Curvelo e Sete Lagoas</div>
-      </div>
-      <div class="topbar-right">
-        <div class="topbar-date" id="topbar-date"></div>
-        <div class="topbar-badge" id="topbar-current-period"></div>
-        <div class="topbar-notifications" title="Notificações">🔔</div>
-      </div>
-    </header>
+.sidebar-logo-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #67e8f9, #6366f1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+  box-shadow: 0 0 24px rgba(103, 232, 249, 0.3);
+}
 
-    <section class="content">
-      <section id="section-dashboard">
-        <div class="hero-banner">
-          <div>
-            <div class="hero-eyebrow">SaaS para gestão financeira</div>
-            <h2>Organize o rateio do transporte universitário com mais clareza e rapidez.</h2>
-            <p>Centralize valores, acompanhe rotas, visualize relatórios e mantenha o histórico do mês em um painel moderno.</p>
-          </div>
-          <div class="hero-actions">
-            <button class="btn btn-primary" data-section-target="rateio">Cadastrar novo rateio</button>
-            <button class="btn btn-outline" id="btn-export-pdf-hero">Exportar relatório</button>
-          </div>
-        </div>
+.sidebar-logo-text {
+  font-weight: 600;
+  font-size: 18px;
+}
 
-        <div class="cards-grid">
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Total Rateado</div>
-              <span class="tag-primary">Mês atual</span>
-            </div>
-            <div class="card-value" id="card-total-rateado">R$ 0,00</div>
-            <div class="card-sub">Após auxílio e passagens</div>
-          </div>
+.sidebar-section-title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #6b7280;
+  margin: 16px 8px 8px;
+}
 
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Total de Alunos</div>
-              <span class="tag-muted">Equivalentes</span>
-            </div>
-            <div class="card-value" id="card-total-alunos">0</div>
-            <div class="card-sub">Considerando descontos proporcionais</div>
-          </div>
+.sidebar-nav {
+  list-style: none;
+}
 
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Veículos Ativos</div>
-              <span class="tag-muted">Rotas</span>
-            </div>
-            <div class="card-value" id="card-veiculos-ativos">0</div>
-            <div class="card-sub">Curvelo + Sete Lagoas</div>
-          </div>
+.sidebar-nav li {
+  margin-bottom: 4px;
+}
 
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Auxílio Total</div>
-              <span class="tag-muted">Dinheiro + Combustível</span>
-            </div>
-            <div class="card-value" id="card-auxilio-total">R$ 0,00</div>
-            <div class="card-sub">Distribuído proporcionalmente por rota</div>
-          </div>
-        </div>
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #e5e7eb;
+  text-decoration: none;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+}
 
-        <div class="grid-2 mt-16">
-          <div class="card">
-            <div class="flex-between">
-              <div>
-                <div class="section-title">Evolução do Rateio</div>
-                <div class="section-subtitle">Total rateado por mês (histórico salvo)</div>
-              </div>
-              <span class="tag">Linha</span>
-            </div>
-            <div class="mt-12">
-              <canvas id="chart-line"></canvas>
-            </div>
-          </div>
+.sidebar-link span.icon {
+  font-size: 16px;
+  width: 20px;
+  text-align: center;
+}
 
-          <div class="card">
-            <div class="flex-between">
-              <div>
-                <div class="section-title">Distribuição por Rota</div>
-                <div class="section-subtitle">Percentual do bruto por rota</div>
-              </div>
-              <span class="tag">Pizza</span>
-            </div>
-            <div class="mt-12">
-              <canvas id="chart-pie"></canvas>
-            </div>
-          </div>
-        </div>
+.sidebar-link.active,
+.sidebar-link:hover {
+  background: rgba(34, 211, 238, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(34, 211, 238, 0.28);
+}
 
-        <div class="grid-2 mt-16">
-          <div class="card">
-            <div class="flex-between">
-              <div>
-                <div class="section-title">Bruto por Rota</div>
-                <div class="section-subtitle">Comparativo Curvelo x Sete Lagoas</div>
-              </div>
-              <span class="tag">Barras</span>
-            </div>
-            <div class="mt-12">
-              <canvas id="chart-bar"></canvas>
-            </div>
-          </div>
+.sidebar-footer {
+  margin-top: auto;
+  font-size: 12px;
+  color: #6b7280;
+  padding: 8px;
+  border-top: 1px solid #1f2937;
+}
 
-          <div class="card">
-            <div class="section-title">Resumo do Período</div>
-            <div class="section-subtitle">Dados consolidados do filtro atual</div>
+/* MAIN WRAPPER */
+.main {
+  margin-left: 260px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
 
-            <div class="mt-12 flex-col gap-8 text-sm">
-              <div class="flex-between">
-                <span class="text-muted">Bruto Curvelo</span>
-                <span id="resumo-bruto-curvelo">R$ 0,00</span>
-              </div>
-              <div class="flex-between">
-                <span class="text-muted">Bruto Sete Lagoas</span>
-                <span id="resumo-bruto-sete">R$ 0,00</span>
-              </div>
-              <div class="flex-between">
-                <span class="text-muted">Percentual Curvelo</span>
-                <span id="resumo-perc-curvelo">0%</span>
-              </div>
-              <div class="flex-between">
-                <span class="text-muted">Percentual Sete Lagoas</span>
-                <span id="resumo-perc-sete">0%</span>
-              </div>
-              <div class="divider"></div>
-              <div class="flex-between">
-                <span class="text-muted">Auxílio Curvelo</span>
-                <span id="resumo-aux-curvelo">R$ 0,00</span>
-              </div>
-              <div class="flex-between">
-                <span class="text-muted">Auxílio Sete Lagoas</span>
-                <span id="resumo-aux-sete">R$ 0,00</span>
-              </div>
-              <div class="divider"></div>
-              <div class="flex-between">
-                <span class="text-muted">Valor por aluno Curvelo</span>
-                <span id="resumo-aluno-curvelo">R$ 0,00</span>
-              </div>
-              <div class="flex-between">
-                <span class="text-muted">Valor por aluno Sete Lagoas</span>
-                <span id="resumo-aluno-sete">R$ 0,00</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+/* TOPBAR */
+.topbar {
+  height: 72px;
+  background: rgba(2, 6, 23, 0.76);
+  border-bottom: 1px solid rgba(34, 211, 238, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(16px);
+}
 
-      <section id="section-rateio" style="display:none;">
-        <div class="card">
-          <div class="flex-between">
-            <div>
-              <div class="section-title">Novo Rateio</div>
-              <div class="section-subtitle">Cadastre os dados do mês e das rotas</div>
-            </div>
-            <div class="form-inline">
-              <div class="form-group">
-                <label>Filtro Mês/Ano</label>
-                <div class="form-inline">
-                  <select id="filtro-mes" class="text-sm">
-                    <option value="">Mês</option>
-                    <option value="1">Jan</option>
-                    <option value="2">Fev</option>
-                    <option value="3">Mar</option>
-                    <option value="4">Abr</option>
-                    <option value="5">Mai</option>
-                    <option value="6">Jun</option>
-                    <option value="7">Jul</option>
-                    <option value="8">Ago</option>
-                    <option value="9">Set</option>
-                    <option value="10">Out</option>
-                    <option value="11">Nov</option>
-                    <option value="12">Dez</option>
-                  </select>
-                  <select id="filtro-ano" class="text-sm">
-                    <option value="">Ano</option>
-                  </select>
-                  <button class="btn btn-outline btn-sm" id="btn-aplicar-filtro">Aplicar</button>
-                </div>
-              </div>
-            </div>
-          </div>
+.topbar-left {
+  display: flex;
+  flex-direction: column;
+}
 
-          <div class="divider"></div>
+.topbar-title {
+  font-size: 18px;
+  font-weight: 600;
+}
 
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Data de Referência</label>
-              <input type="date" id="input-data" />
-            </div>
-            <div class="form-group">
-              <label>Mês</label>
-              <select id="input-mes">
-                <option value="">Selecione</option>
-                <option value="1">Janeiro</option>
-                <option value="2">Fevereiro</option>
-                <option value="3">Março</option>
-                <option value="4">Abril</option>
-                <option value="5">Maio</option>
-                <option value="6">Junho</option>
-                <option value="7">Julho</option>
-                <option value="8">Agosto</option>
-                <option value="9">Setembro</option>
-                <option value="10">Outubro</option>
-                <option value="11">Novembro</option>
-                <option value="12">Dezembro</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Ano</label>
-              <select id="input-ano"></select>
-            </div>
-            <div class="form-group">
-              <label>Auxílio Dinheiro (R$)</label>
-              <input type="number" step="0.01" id="input-aux-dinheiro" placeholder="0,00" />
-            </div>
-            <div class="form-group">
-              <label>Auxílio Combustível (R$)</label>
-              <input type="number" step="0.01" id="input-aux-combustivel" placeholder="0,00" />
-            </div>
-            <div class="form-group" style="grid-column: span 3;">
-              <label>Descrição</label>
-              <textarea id="input-descricao" placeholder="Ex: Rateio referente ao mês de ..."></textarea>
-            </div>
-          </div>
-        </div>
+.topbar-subtitle {
+  font-size: 12px;
+  color: var(--muted);
+}
 
-        <div class="grid-2 mt-16">
-          <div class="card">
-            <div class="flex-between">
-              <div>
-                <div class="section-title">Rota Curvelo</div>
-                <div class="section-subtitle">Configuração de alunos, passagens e veículos</div>
-              </div>
-              <span class="pill">Curvelo</span>
-            </div>
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
 
-            <div class="mt-12 form-grid">
-              <div class="form-group">
-                <label>Alunos Integrais</label>
-                <input type="number" id="curvelo-alunos-integrais" min="0" />
-              </div>
-              <div class="form-group">
-                <label>Alunos com Desconto</label>
-                <input type="number" id="curvelo-alunos-desconto" min="0" />
-              </div>
-              <div class="form-group">
-                <label>% Desconto</label>
-                <input type="number" id="curvelo-perc-desconto" min="0" max="100" />
-              </div>
-              <div class="form-group">
-                <label>Passagens Arrecadadas (R$)</label>
-                <input type="number" step="0.01" id="curvelo-passagens" />
-              </div>
-            </div>
+.topbar-date {
+  font-size: 14px;
+  color: var(--muted);
+}
 
-            <div class="divider"></div>
+.topbar-badge {
+  background: var(--primary-soft);
+  color: #7dd3fc;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
 
-            <div class="flex-between">
-              <div class="section-subtitle">Veículos da rota</div>
-              <button class="btn btn-outline btn-sm" data-add-veiculo="curvelo">+ Adicionar veículo</button>
-            </div>
+.topbar-notifications {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+}
 
-            <div class="mt-8 table-wrapper">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Veículo</th>
-                    <th>Diária (R$)</th>
-                    <th>Dias</th>
-                    <th>Subtotal (R$)</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody id="curvelo-veiculos-body"></tbody>
-              </table>
-            </div>
+.topbar-notifications::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #f97316;
+}
 
-            <div class="mt-8 flex-between text-sm">
-              <span class="text-muted">Bruto Curvelo</span>
-              <span id="curvelo-bruto">R$ 0,00</span>
-            </div>
-          </div>
+/* CONTENT */
+.content {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
 
-          <div class="card">
-            <div class="flex-between">
-              <div>
-                <div class="section-title">Rota Sete Lagoas</div>
-                <div class="section-subtitle">Configuração de alunos, passagens e veículos</div>
-              </div>
-              <span class="pill">Sete Lagoas</span>
-            </div>
+.hero-banner {
+  background:
+    linear-gradient(135deg, rgba(103, 232, 249, 0.16), rgba(59, 130, 246, 0.18)),
+    rgba(10, 16, 31, 0.95);
+  color: white;
+  border-radius: 30px;
+  padding: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  box-shadow: 0 24px 70px rgba(2, 6, 23, 0.46);
+  border: 1px solid rgba(103, 232, 249, 0.24);
+  position: relative;
+  overflow: hidden;
+}
 
-            <div class="mt-12 form-grid">
-              <div class="form-group">
-                <label>Alunos Integrais</label>
-                <input type="number" id="sete-alunos-integrais" min="0" />
-              </div>
-              <div class="form-group">
-                <label>Alunos com Desconto</label>
-                <input type="number" id="sete-alunos-desconto" min="0" />
-              </div>
-              <div class="form-group">
-                <label>% Desconto</label>
-                <input type="number" id="sete-perc-desconto" min="0" max="100" />
-              </div>
-              <div class="form-group">
-                <label>Passagens Arrecadadas (R$)</label>
-                <input type="number" step="0.01" id="sete-passagens" />
-              </div>
-            </div>
+.hero-banner::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto auto 60%;
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(circle, rgba(255,255,255,0.16), transparent 70%);
+  pointer-events: none;
+  animation: floatGlow 6s ease-in-out infinite;
+}
 
-            <div class="divider"></div>
+@keyframes floatGlow {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-12px) scale(1.05); }
+}
 
-            <div class="flex-between">
-              <div class="section-subtitle">Veículos da rota</div>
-              <button class="btn btn-outline btn-sm" data-add-veiculo="sete">+ Adicionar veículo</button>
-            </div>
+.hero-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  background: rgba(255,255,255,0.18);
+  padding: 4px 8px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
 
-            <div class="mt-8 table-wrapper">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Veículo</th>
-                    <th>Diária (R$)</th>
-                    <th>Dias</th>
-                    <th>Subtotal (R$)</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody id="sete-veiculos-body"></tbody>
-              </table>
-            </div>
+.hero-banner h2 {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
 
-            <div class="mt-8 flex-between text-sm">
-              <span class="text-muted">Bruto Sete Lagoas</span>
-              <span id="sete-bruto">R$ 0,00</span>
-            </div>
-          </div>
-        </div>
+.hero-banner p {
+  font-size: 14px;
+  opacity: 0.92;
+  max-width: 640px;
+}
 
-        <div class="mt-16 flex-between">
-          <div class="text-sm text-muted">
-            A lógica de rateio considera: <br />
-            • Bruto por rota (soma de veículos) <br />
-            • Percentual de participação no total <br />
-            • Auxílio distribuído proporcionalmente <br />
-            • Subtração de auxílio e passagens <br />
-            • Divisão por alunos equivalentes (desconto proporcional)
-          </div>
-          <div class="form-inline">
-            <button class="btn btn-outline" id="btn-calcular">Recalcular</button>
-            <button class="btn btn-primary" id="btn-salvar">💾 Salvar Rateio (LocalStorage)</button>
-          </div>
-        </div>
-      </section>
+.hero-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 
-      <section id="section-relatorio" style="display:none;">
-        <div class="card" id="relatorio-tabela">
-          <div class="flex-between">
-            <div>
-              <div class="section-title">Relatório Estilo Excel</div>
-              <div class="section-subtitle">Resumo completo do rateio do período selecionado</div>
-            </div>
-            <span class="tag">Tabela consolidada</span>
-          </div>
+/* CARDS */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
 
-          <div class="mt-12 table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>Descrição</th>
-                  <th>Curvelo (R$)</th>
-                  <th>Sete Lagoas (R$)</th>
-                  <th>Total (R$)</th>
-                  <th>Obs.</th>
-                </tr>
-              </thead>
-              <tbody id="relatorio-body"></tbody>
-            </table>
-          </div>
-        </div>
+.card {
+  background: linear-gradient(135deg, rgba(10, 16, 31, 0.98), rgba(15, 23, 42, 0.95));
+  border-radius: 22px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(103, 232, 249, 0.12);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  backdrop-filter: blur(14px);
+}
 
-        <div class="grid-2 mt-16">
-          <div class="card" id="relatorio-dashboard">
-            <div class="section-title">Dashboard para PDF</div>
-            <div class="section-subtitle">Gráficos serão capturados para a página 2 do PDF</div>
-            <div class="mt-12">
-              <canvas id="chart-line-pdf"></canvas>
-            </div>
-            <div class="mt-12">
-              <canvas id="chart-pie-pdf"></canvas>
-            </div>
-          </div>
+.card:hover {
+  border-color: rgba(34, 211, 238, 0.34);
+  box-shadow: 0 24px 50px rgba(2, 6, 23, 0.46);
+  transform: translateY(-3px);
+}
 
-          <div class="card" id="relatorio-veiculos">
-            <div class="section-title">Detalhamento de Veículos</div>
-            <div class="section-subtitle">Será usado na página 3 do PDF</div>
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.1);
+}
 
-            <div class="mt-12 table-wrapper" style="max-height: 260px;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Rota</th>
-                    <th>Veículo</th>
-                    <th>Diária (R$)</th>
-                    <th>Dias</th>
-                    <th>Subtotal (R$)</th>
-                  </tr>
-                </thead>
-                <tbody id="relatorio-veiculos-body"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
 
-      <section id="section-historico" style="display:none;">
-        <div class="card">
-          <div class="flex-between">
-            <div>
-              <div class="section-title">Histórico de Rateios</div>
-              <div class="section-subtitle">Registros salvos em localStorage</div>
-            </div>
-            <button class="btn btn-outline btn-sm" id="btn-recarregar-historico">Recarregar</button>
-          </div>
+.card-title {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 600;
+}
 
-          <div class="mt-12 table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>Período</th>
-                  <th>Data</th>
-                  <th>Bruto Curvelo</th>
-                  <th>Bruto Sete Lagoas</th>
-                  <th>Total Rateado</th>
-                  <th>Alunos Equivalentes</th>
-                  <th>Auxílio Total</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
-              <tbody id="historico-body"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    </section>
-  </main>
+.card-value {
+  font-size: 24px;
+  font-weight: 700;
+  margin-top: 4px;
+  color: #f8fafc;
+  text-shadow: 0 0 18px rgba(34, 211, 238, 0.16);
+}
 
-  <div id="toast" class="toast" aria-live="polite"></div>
-  <script src="app.js"></script>
-</body>
-</html>
+.card-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.badge-soft {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #15803d;
+  font-weight: 500;
+}
+
+.badge-soft-danger {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* LAYOUT GRID */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr;
+  gap: 16px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1.5fr 1.5fr 1fr;
+  gap: 16px;
+}
+
+/* FORMS */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin-top: 12px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.form-group label {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  font-size: 13px;
+  outline: none;
+  background: #f9fafb;
+  transition: border 0.15s, background 0.15s;
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 60px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--primary);
+  background: #ffffff;
+}
+
+.form-inline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* BUTTONS */
+.btn {
+  border-radius: 999px;
+  border: none;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #67e8f9 0%, #2563eb 100%);
+  color: #ffffff;
+  box-shadow: 0 14px 28px rgba(37, 99, 235, 0.26);
+}
+
+.btn-primary:hover {
+  background: #4338ca;
+  transform: translateY(-1px);
+}
+
+.btn-outline {
+  background: rgba(255,255,255,0.04);
+  color: #e2e8f0;
+  border: 1px solid rgba(103, 232, 249, 0.2);
+}
+
+.btn-outline:hover {
+  background: #f9fafb;
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.btn-danger:hover {
+  background: #b91c1c;
+}
+
+/* TEXT & SECTIONS */
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.section-subtitle {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 12px 0;
+}
+
+/* TABLES */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+th {
+  color: #7dd3fc;
+  letter-spacing: 0.04em;
+}
+
+th,
+td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+thead {
+  background: rgba(34, 211, 238, 0.08);
+}
+
+tbody tr:nth-child(even) {
+  background: rgba(148, 163, 184, 0.06);
+}
+
+.table-wrapper {
+  max-height: 320px;
+  overflow: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+}
+
+/* TAGS & BADGES */
+.tag {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #4b5563;
+  font-weight: 500;
+}
+
+.tag-primary {
+  background: rgba(34, 211, 238, 0.14);
+  color: #7dd3fc;
+}
+
+.tag-muted {
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+}
+
+/* FLEX UTILS */
+.flex {
+  display: flex;
+}
+
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.gap-8 {
+  gap: 8px;
+}
+
+.gap-12 {
+  gap: 12px;
+}
+
+.mt-8 {
+  margin-top: 8px;
+}
+
+.mt-12 {
+  margin-top: 12px;
+}
+
+.mt-16 {
+  margin-top: 16px;
+}
+
+.mt-24 {
+  margin-top: 24px;
+}
+
+.text-muted {
+  color: var(--muted);
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-sm {
+  font-size: 12px;
+}
+
+.text-xs {
+  font-size: 11px;
+}
+
+.pill {
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  background: #111827;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.25s ease;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* MOBILE NAV */
+.mobile-nav {
+  display: none;
+  gap: 8px;
+  padding: 12px 16px 0;
+  flex-wrap: wrap;
+}
+
+.mobile-nav .sidebar-link {
+  flex: 1 1 calc(25% - 8px);
+  justify-content: center;
+  padding: 8px 10px;
+  font-size: 11px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(103, 232, 249, 0.16);
+}
+
+.mobile-nav .sidebar-link.active,
+.mobile-nav .sidebar-link:hover {
+  background: rgba(34, 211, 238, 0.16);
+}
+
+.pdf-export-shell {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 794px;
+  pointer-events: none;
+}
+
+.pdf-export-inner {
+  width: 100%;
+  background: #f8fbff;
+  color: #0f172a;
+  padding: 28px;
+  font-family: Arial, sans-serif;
+}
+
+.pdf-export-card {
+  background: linear-gradient(135deg, #ffffff 0%, #eef7ff 100%);
+  border: 1px solid #dce8f5;
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+}
+
+.pdf-header {
+  margin-bottom: 18px;
+}
+
+.pdf-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0f766e;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+
+.pdf-header h1 {
+  font-size: 22px;
+  margin-bottom: 6px;
+  color: #0f172a;
+}
+
+.pdf-header p {
+  font-size: 12px;
+  color: #475569;
+}
+
+.pdf-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.pdf-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.pdf-card h3 {
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: #0f172a;
+}
+
+.pdf-card p,
+.pdf-card li {
+  font-size: 12px;
+  color: #475569;
+}
+
+.pdf-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pdf-pill {
+  background: #eff6ff;
+  color: #1d4ed8;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pdf-route-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pdf-route-item {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px;
+  background: #fcfdff;
+}
+
+.pdf-route-item strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #0f172a;
+}
+
+.pdf-map-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.pdf-map-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px;
+  background: #f8fafc;
+}
+
+.pdf-map-card svg {
+  width: 100%;
+  height: 110px;
+  margin-bottom: 6px;
+}
+
+.pdf-map-card span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.pdf-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.pdf-chart-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.pdf-footer {
+  margin-top: 16px;
+  font-size: 11px;
+  color: #64748b;
+  text-align: right;
+}
+
+/* RESPONSIVO */
+@media (max-width: 1024px) {
+  .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-2,
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    display: none;
+  }
+  .main {
+    margin-left: 0;
+  }
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .topbar {
+    padding: 0 16px;
+    height: auto;
+    min-height: 64px;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .content {
+    padding: 16px;
+  }
+  .hero-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .hero-actions {
+    width: 100%;
+  }
+  .hero-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+  .mobile-nav {
+    display: flex;
+  }
+  .topbar-title {
+    font-size: 16px;
+  }
+  .topbar-subtitle {
+    display: none;
+  }
+  .topbar-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .pdf-grid,
+  .pdf-charts-grid,
+  .pdf-map-grid {
+    grid-template-columns: 1fr;
+  }
+}
