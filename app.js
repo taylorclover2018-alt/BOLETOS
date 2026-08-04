@@ -1034,8 +1034,3 @@ const exportPDF = async () => {
 window.addEventListener("load", () => {
   init();
 });
-
-
-window.addEventListener("load", () => {
-  init();
-});
