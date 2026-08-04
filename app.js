@@ -1,6 +1,4 @@
-// ==========================
 // UTILITÁRIOS
-// ==========================
 const formatCurrency = (value) => {
   if (isNaN(value) || value === null) value = 0;
   return value.toLocaleString("pt-BR", {
@@ -31,9 +29,6 @@ const getCurrentDateString = () => {
 
 const pad2 = (n) => (n < 10 ? "0" + n : "" + n);
 
-// ==========================
-// ESTADO GLOBAL
-// ==========================
 let state = {
   data: "",
   mes: "",
@@ -80,9 +75,6 @@ let state = {
 
 const STORAGE_KEY = "rateio_transporte_universitario";
 
-// ==========================
-// INICIALIZAÇÃO
-// ==========================
 const init = () => {
   document.getElementById("topbar-date").textContent = getCurrentDateString();
   initAnoSelects();
@@ -125,28 +117,11 @@ const initAnoSelects = () => {
 const updateTopbarPeriod = () => {
   const mes = document.getElementById("filtro-mes").value;
   const ano = document.getElementById("filtro-ano").value;
-  const labelMes = [
-    "",
-    "Jan",
-    "Fev",
-    "Mar",
-    "Abr",
-    "Mai",
-    "Jun",
-    "Jul",
-    "Ago",
-    "Set",
-    "Out",
-    "Nov",
-    "Dez",
-  ];
+  const labelMes = ["", "Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
   const text = mes && ano ? `${labelMes[mes]}/${ano}` : "Sem período selecionado";
   document.getElementById("topbar-current-period").textContent = text;
 };
 
-// ==========================
-// NAVEGAÇÃO SIDEBAR
-// ==========================
 const initSidebarNavigation = () => {
   const links = document.querySelectorAll(".sidebar-link[data-section]");
   links.forEach((link) => {
@@ -182,9 +157,6 @@ const showSection = (id) => {
   });
 };
 
-// ==========================
-// VEÍCULOS
-// ==========================
 const initVeiculosButtons = () => {
   document.querySelectorAll("button[data-add-veiculo]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -212,9 +184,6 @@ const removeVeiculo = (rota, id) => {
   renderAll();
 };
 
-// ==========================
-// AÇÕES PRINCIPAIS
-// ==========================
 const initActions = () => {
   document.getElementById("btn-calcular").addEventListener("click", () => {
     readFormToState();
@@ -237,11 +206,9 @@ const initActions = () => {
     renderAll();
   });
 
-  document
-    .getElementById("btn-recarregar-historico")
-    .addEventListener("click", () => {
-      renderHistorico();
-    });
+  document.getElementById("btn-recarregar-historico").addEventListener("click", () => {
+    renderHistorico();
+  });
 
   document.getElementById("btn-reset").addEventListener("click", () => {
     if (confirm("Tem certeza que deseja limpar todo o histórico?")) {
@@ -255,48 +222,23 @@ const initActions = () => {
   document.getElementById("btn-export-pdf").addEventListener("click", exportPDF);
 };
 
-// ==========================
-// FORM -> STATE
-// ==========================
 const readFormToState = () => {
   state.data = document.getElementById("input-data").value;
   state.mes = document.getElementById("input-mes").value;
   state.ano = document.getElementById("input-ano").value;
-  state.auxDinheiro = parseNumber(
-    document.getElementById("input-aux-dinheiro").value
-  );
-  state.auxCombustivel = parseNumber(
-    document.getElementById("input-aux-combustivel").value
-  );
+  state.auxDinheiro = parseNumber(document.getElementById("input-aux-dinheiro").value);
+  state.auxCombustivel = parseNumber(document.getElementById("input-aux-combustivel").value);
   state.descricao = document.getElementById("input-descricao").value;
 
-  // Curvelo
-  state.rotas.curvelo.alunosIntegrais = parseNumber(
-    document.getElementById("curvelo-alunos-integrais").value
-  );
-  state.rotas.curvelo.alunosDesconto = parseNumber(
-    document.getElementById("curvelo-alunos-desconto").value
-  );
-  state.rotas.curvelo.percDesconto = parseNumber(
-    document.getElementById("curvelo-perc-desconto").value
-  );
-  state.rotas.curvelo.passagens = parseNumber(
-    document.getElementById("curvelo-passagens").value
-  );
+  state.rotas.curvelo.alunosIntegrais = parseNumber(document.getElementById("curvelo-alunos-integrais").value);
+  state.rotas.curvelo.alunosDesconto = parseNumber(document.getElementById("curvelo-alunos-desconto").value);
+  state.rotas.curvelo.percDesconto = parseNumber(document.getElementById("curvelo-perc-desconto").value);
+  state.rotas.curvelo.passagens = parseNumber(document.getElementById("curvelo-passagens").value);
 
-  // Sete Lagoas
-  state.rotas.sete.alunosIntegrais = parseNumber(
-    document.getElementById("sete-alunos-integrais").value
-  );
-  state.rotas.sete.alunosDesconto = parseNumber(
-    document.getElementById("sete-alunos-desconto").value
-  );
-  state.rotas.sete.percDesconto = parseNumber(
-    document.getElementById("sete-perc-desconto").value
-  );
-  state.rotas.sete.passagens = parseNumber(
-    document.getElementById("sete-passagens").value
-  );
+  state.rotas.sete.alunosIntegrais = parseNumber(document.getElementById("sete-alunos-integrais").value);
+  state.rotas.sete.alunosDesconto = parseNumber(document.getElementById("sete-alunos-desconto").value);
+  state.rotas.sete.percDesconto = parseNumber(document.getElementById("sete-perc-desconto").value);
+  state.rotas.sete.passagens = parseNumber(document.getElementById("sete-passagens").value);
 };
 
 const writeStateToForm = () => {
@@ -304,44 +246,24 @@ const writeStateToForm = () => {
   document.getElementById("input-mes").value = state.mes || "";
   document.getElementById("input-ano").value = state.ano || "";
   document.getElementById("input-aux-dinheiro").value = state.auxDinheiro || "";
-  document.getElementById("input-aux-combustivel").value =
-    state.auxCombustivel || "";
+  document.getElementById("input-aux-combustivel").value = state.auxCombustivel || "";
   document.getElementById("input-descricao").value = state.descricao || "";
-
-  document.getElementById("curvelo-alunos-integrais").value =
-    state.rotas.curvelo.alunosIntegrais || "";
-  document.getElementById("curvelo-alunos-desconto").value =
-    state.rotas.curvelo.alunosDesconto || "";
-  document.getElementById("curvelo-perc-desconto").value =
-    state.rotas.curvelo.percDesconto || "";
-  document.getElementById("curvelo-passagens").value =
-    state.rotas.curvelo.passagens || "";
-
-  document.getElementById("sete-alunos-integrais").value =
-    state.rotas.sete.alunosIntegrais || "";
-  document.getElementById("sete-alunos-desconto").value =
-    state.rotas.sete.alunosDesconto || "";
-  document.getElementById("sete-perc-desconto").value =
-    state.rotas.sete.percDesconto || "";
-  document.getElementById("sete-passagens").value =
-    state.rotas.sete.passagens || "";
+  document.getElementById("curvelo-alunos-integrais").value = state.rotas.curvelo.alunosIntegrais || "";
+  document.getElementById("curvelo-alunos-desconto").value = state.rotas.curvelo.alunosDesconto || "";
+  document.getElementById("curvelo-perc-desconto").value = state.rotas.curvelo.percDesconto || "";
+  document.getElementById("curvelo-passagens").value = state.rotas.curvelo.passagens || "";
+  document.getElementById("sete-alunos-integrais").value = state.rotas.sete.alunosIntegrais || "";
+  document.getElementById("sete-alunos-desconto").value = state.rotas.sete.alunosDesconto || "";
+  document.getElementById("sete-perc-desconto").value = state.rotas.sete.percDesconto || "";
+  document.getElementById("sete-passagens").value = state.rotas.sete.passagens || "";
 };
 
-// ==========================
-// LÓGICA DE CÁLCULO
-// ==========================
 const calcular = () => {
   const c = state.rotas.curvelo;
   const s = state.rotas.sete;
 
-  const brutoCurvelo = c.veiculos.reduce(
-    (sum, v) => sum + v.diaria * v.dias,
-    0
-  );
-  const brutoSete = s.veiculos.reduce(
-    (sum, v) => sum + v.diaria * v.dias,
-    0
-  );
+  const brutoCurvelo = c.veiculos.reduce((sum, v) => sum + v.diaria * v.dias, 0);
+  const brutoSete = s.veiculos.reduce((sum, v) => sum + v.diaria * v.dias, 0);
   const totalBruto = brutoCurvelo + brutoSete;
 
   const percCurvelo = totalBruto ? (brutoCurvelo / totalBruto) * 100 : 0;
@@ -355,16 +277,12 @@ const calcular = () => {
   const liquidoSete = brutoSete - auxSete - (s.passagens || 0);
 
   const alunosEqCurvelo =
-    c.alunosIntegrais +
-    c.alunosDesconto * (1 - (c.percDesconto || 0) / 100);
+    c.alunosIntegrais + c.alunosDesconto * (1 - (c.percDesconto || 0) / 100);
   const alunosEqSete =
-    s.alunosIntegrais +
-    s.alunosDesconto * (1 - (s.percDesconto || 0) / 100);
+    s.alunosIntegrais + s.alunosDesconto * (1 - (s.percDesconto || 0) / 100);
 
-  const valorAlunoCurvelo =
-    alunosEqCurvelo > 0 ? liquidoCurvelo / alunosEqCurvelo : 0;
-  const valorAlunoSete =
-    alunosEqSete > 0 ? liquidoSete / alunosEqSete : 0;
+  const valorAlunoCurvelo = alunosEqCurvelo > 0 ? liquidoCurvelo / alunosEqCurvelo : 0;
+  const valorAlunoSete = alunosEqSete > 0 ? liquidoSete / alunosEqSete : 0;
 
   const totalRateado = liquidoCurvelo + liquidoSete;
   const totalAlunosEq = alunosEqCurvelo + alunosEqSete;
@@ -391,9 +309,6 @@ const calcular = () => {
   };
 };
 
-// ==========================
-// LOCALSTORAGE
-// ==========================
 const loadAllFromStorage = () => {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) return [];
@@ -468,9 +383,6 @@ const loadFromStorageForCurrentPeriod = () => {
   renderHistorico();
 };
 
-// ==========================
-// RENDERIZAÇÃO
-// ==========================
 let chartLine, chartPie, chartBar;
 let chartLinePdf, chartPiePdf;
 
@@ -500,9 +412,7 @@ const renderVeiculosTables = () => {
       <td>${formatCurrency(subtotal)}</td>
       <td><button class="btn btn-danger btn-sm">x</button></td>
     `;
-    tr.querySelector("button").addEventListener("click", () =>
-      removeVeiculo("curvelo", v.id)
-    );
+    tr.querySelector("button").addEventListener("click", () => removeVeiculo("curvelo", v.id));
     curBody.appendChild(tr);
   });
 
@@ -516,48 +426,30 @@ const renderVeiculosTables = () => {
       <td>${formatCurrency(subtotal)}</td>
       <td><button class="btn btn-danger btn-sm">x</button></td>
     `;
-    tr.querySelector("button").addEventListener("click", () =>
-      removeVeiculo("sete", v.id)
-    );
+    tr.querySelector("button").addEventListener("click", () => removeVeiculo("sete", v.id));
     seteBody.appendChild(tr);
   });
 
-  document.getElementById("curvelo-bruto").textContent = formatCurrency(
-    state.calculo.brutoCurvelo
-  );
-  document.getElementById("sete-bruto").textContent = formatCurrency(
-    state.calculo.brutoSete
-  );
+  document.getElementById("curvelo-bruto").textContent = formatCurrency(state.calculo.brutoCurvelo);
+  document.getElementById("sete-bruto").textContent = formatCurrency(state.calculo.brutoSete);
 };
 
 const renderDashboardCards = () => {
-  document.getElementById("card-total-rateado").textContent =
-    formatCurrency(state.calculo.totalRateado);
-  document.getElementById("card-total-alunos").textContent =
-    state.calculo.totalAlunosEq.toFixed(2).replace(".", ",");
-  document.getElementById("card-veiculos-ativos").textContent =
-    state.calculo.veiculosAtivos;
-  document.getElementById("card-auxilio-total").textContent =
-    formatCurrency(state.calculo.auxTotal);
+  document.getElementById("card-total-rateado").textContent = formatCurrency(state.calculo.totalRateado);
+  document.getElementById("card-total-alunos").textContent = state.calculo.totalAlunosEq.toFixed(2).replace(".", ",");
+  document.getElementById("card-veiculos-ativos").textContent = state.calculo.veiculosAtivos;
+  document.getElementById("card-auxilio-total").textContent = formatCurrency(state.calculo.auxTotal);
 };
 
 const renderResumoDashboard = () => {
-  document.getElementById("resumo-bruto-curvelo").textContent =
-    formatCurrency(state.calculo.brutoCurvelo);
-  document.getElementById("resumo-bruto-sete").textContent =
-    formatCurrency(state.calculo.brutoSete);
-  document.getElementById("resumo-perc-curvelo").textContent =
-    formatPercent(state.calculo.percCurvelo);
-  document.getElementById("resumo-perc-sete").textContent =
-    formatPercent(state.calculo.percSete);
-  document.getElementById("resumo-aux-curvelo").textContent =
-    formatCurrency(state.calculo.auxCurvelo);
-  document.getElementById("resumo-aux-sete").textContent =
-    formatCurrency(state.calculo.auxSete);
-  document.getElementById("resumo-aluno-curvelo").textContent =
-    formatCurrency(state.calculo.valorAlunoCurvelo);
-  document.getElementById("resumo-aluno-sete").textContent =
-    formatCurrency(state.calculo.valorAlunoSete);
+  document.getElementById("resumo-bruto-curvelo").textContent = formatCurrency(state.calculo.brutoCurvelo);
+  document.getElementById("resumo-bruto-sete").textContent = formatCurrency(state.calculo.brutoSete);
+  document.getElementById("resumo-perc-curvelo").textContent = formatPercent(state.calculo.percCurvelo);
+  document.getElementById("resumo-perc-sete").textContent = formatPercent(state.calculo.percSete);
+  document.getElementById("resumo-aux-curvelo").textContent = formatCurrency(state.calculo.auxCurvelo);
+  document.getElementById("resumo-aux-sete").textContent = formatCurrency(state.calculo.auxSete);
+  document.getElementById("resumo-aluno-curvelo").textContent = formatCurrency(state.calculo.valorAlunoCurvelo);
+  document.getElementById("resumo-aluno-sete").textContent = formatCurrency(state.calculo.valorAlunoSete);
 };
 
 const renderRelatorioTabela = () => {
@@ -578,34 +470,11 @@ const renderRelatorioTabela = () => {
   };
 
   addRow("Bruto por rota", state.calculo.brutoCurvelo, state.calculo.brutoSete);
-  addRow(
-    "Passagens arrecadadas",
-    state.rotas.curvelo.passagens,
-    state.rotas.sete.passagens
-  );
-  addRow(
-    "Auxílio distribuído",
-    state.calculo.auxCurvelo,
-    state.calculo.auxSete,
-    "Proporcional ao bruto"
-  );
-  addRow(
-    "Líquido após auxílio e passagens",
-    state.calculo.liquidoCurvelo,
-    state.calculo.liquidoSete
-  );
-  addRow(
-    "Valor por aluno",
-    state.calculo.valorAlunoCurvelo,
-    state.calculo.valorAlunoSete,
-    "Alunos equivalentes"
-  );
-  addRow(
-    "Total rateado",
-    state.calculo.liquidoCurvelo,
-    state.calculo.liquidoSete,
-    "Soma das rotas"
-  );
+  addRow("Passagens arrecadadas", state.rotas.curvelo.passagens, state.rotas.sete.passagens);
+  addRow("Auxílio distribuído", state.calculo.auxCurvelo, state.calculo.auxSete, "Proporcional ao bruto");
+  addRow("Líquido após auxílio e passagens", state.calculo.liquidoCurvelo, state.calculo.liquidoSete);
+  addRow("Valor por aluno", state.calculo.valorAlunoCurvelo, state.calculo.valorAlunoSete, "Alunos equivalentes");
+  addRow("Total rateado", state.calculo.liquidoCurvelo, state.calculo.liquidoSete, "Soma das rotas");
 };
 
 const renderRelatorioVeiculos = () => {
@@ -642,21 +511,7 @@ const renderHistorico = () => {
   tbody.innerHTML = "";
   const list = loadAllFromStorage().sort((a, b) => a.key.localeCompare(b.key));
 
-  const labelMes = [
-    "",
-    "Jan",
-    "Fev",
-    "Mar",
-    "Abr",
-    "Mai",
-    "Jun",
-    "Jul",
-    "Ago",
-    "Set",
-    "Out",
-    "Nov",
-    "Dez",
-  ];
+  const labelMes = ["", "Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
   list.forEach((r) => {
     const st = r.state;
@@ -672,9 +527,7 @@ const renderHistorico = () => {
       <td>${formatCurrency(st.calculo.totalRateado)}</td>
       <td>${(st.calculo.totalAlunosEq || 0).toFixed(2).replace(".", ",")}</td>
       <td>${formatCurrency(st.calculo.auxTotal)}</td>
-      <td>
-        <button class="btn btn-outline btn-sm">Carregar</button>
-      </td>
+      <td><button class="btn btn-outline btn-sm">Carregar</button></td>
     `;
     tr.querySelector("button").addEventListener("click", () => {
       state = st;
@@ -687,20 +540,13 @@ const renderHistorico = () => {
       calcular();
       renderAll();
       showSection("rateio");
-      document
-        .querySelectorAll(".sidebar-link")
-        .forEach((l) => l.classList.remove("active"));
-      document
-        .querySelector('.sidebar-link[data-section="rateio"]')
-        .classList.add("active");
+      document.querySelectorAll(".sidebar-link").forEach((l) => l.classList.remove("active"));
+      document.querySelector('.sidebar-link[data-section="rateio"]').classList.add("active");
     });
     tbody.appendChild(tr);
   });
 };
 
-// ==========================
-// TOAST
-// ==========================
 const showToast = (message) => {
   const toast = document.getElementById("toast");
   toast.textContent = message;
@@ -711,37 +557,15 @@ const showToast = (message) => {
   }, 2200);
 };
 
-// ==========================
-// GRÁFICOS
-// ==========================
 const renderCharts = () => {
   const ctxLine = document.getElementById("chart-line").getContext("2d");
   const ctxPie = document.getElementById("chart-pie").getContext("2d");
   const ctxBar = document.getElementById("chart-bar").getContext("2d");
-
-  const ctxLinePdf = document
-    .getElementById("chart-line-pdf")
-    .getContext("2d");
-  const ctxPiePdf = document
-    .getElementById("chart-pie-pdf")
-    .getContext("2d");
+  const ctxLinePdf = document.getElementById("chart-line-pdf").getContext("2d");
+  const ctxPiePdf = document.getElementById("chart-pie-pdf").getContext("2d");
 
   const list = loadAllFromStorage().sort((a, b) => a.key.localeCompare(b.key));
-  const labelMes = [
-    "",
-    "Jan",
-    "Fev",
-    "Mar",
-    "Abr",
-    "Mai",
-    "Jun",
-    "Jul",
-    "Ago",
-    "Set",
-    "Out",
-    "Nov",
-    "Dez",
-  ];
+  const labelMes = ["", "Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
   const labels = list.map((r) => {
     const st = r.state;
@@ -750,113 +574,81 @@ const renderCharts = () => {
   });
   const dataRateado = list.map((r) => r.state.calculo.totalRateado || 0);
 
-  // Line
   if (chartLine) chartLine.destroy();
   chartLine = new Chart(ctxLine, {
     type: "line",
     data: {
       labels,
-      datasets: [
-        {
-          label: "Total rateado",
-          data: dataRateado,
-          borderColor: "#4f46e5",
-          backgroundColor: "rgba(79, 70, 229, 0.15)",
-          tension: 0.3,
-          fill: true,
-        },
-      ],
+      datasets: [{
+        label: "Total rateado",
+        data: dataRateado,
+        borderColor: "#67e8f9",
+        backgroundColor: "rgba(103, 232, 249, 0.15)",
+        tension: 0.3,
+        fill: true,
+      }],
     },
     options: {
       responsive: true,
-      plugins: {
-        legend: { display: false },
-      },
+      plugins: { legend: { display: false } },
       scales: {
-        y: {
-          ticks: {
-            callback: (v) => "R$ " + v,
-          },
-        },
+        y: { ticks: { callback: (v) => "R$ " + v } },
       },
     },
   });
 
-  // Pie
   if (chartPie) chartPie.destroy();
   chartPie = new Chart(ctxPie, {
     type: "pie",
     data: {
       labels: ["Curvelo", "Sete Lagoas"],
-      datasets: [
-        {
-          data: [state.calculo.brutoCurvelo, state.calculo.brutoSete],
-          backgroundColor: ["#4f46e5", "#06b6d4"],
-        },
-      ],
+      datasets: [{
+        data: [state.calculo.brutoCurvelo, state.calculo.brutoSete],
+        backgroundColor: ["#67e8f9", "#2563eb"],
+      }],
     },
-    options: {
-      responsive: true,
-    },
+    options: { responsive: true },
   });
 
-  // Bar
   if (chartBar) chartBar.destroy();
   chartBar = new Chart(ctxBar, {
     type: "bar",
     data: {
       labels: ["Curvelo", "Sete Lagoas"],
-      datasets: [
-        {
-          label: "Bruto",
-          data: [state.calculo.brutoCurvelo, state.calculo.brutoSete],
-          backgroundColor: ["#4f46e5", "#06b6d4"],
-        },
-      ],
+      datasets: [{
+        label: "Bruto",
+        data: [state.calculo.brutoCurvelo, state.calculo.brutoSete],
+        backgroundColor: ["#67e8f9", "#2563eb"],
+      }],
     },
     options: {
       responsive: true,
-      plugins: {
-        legend: { display: false },
-      },
+      plugins: { legend: { display: false } },
       scales: {
-        y: {
-          ticks: {
-            callback: (v) => "R$ " + v,
-          },
-        },
+        y: { ticks: { callback: (v) => "R$ " + v } },
       },
     },
   });
 
-  // Charts para PDF
   if (chartLinePdf) chartLinePdf.destroy();
   chartLinePdf = new Chart(ctxLinePdf, {
     type: "line",
     data: {
       labels,
-      datasets: [
-        {
-          label: "Total rateado",
-          data: dataRateado,
-          borderColor: "#4f46e5",
-          backgroundColor: "rgba(79, 70, 229, 0.15)",
-          tension: 0.3,
-          fill: true,
-        },
-      ],
+      datasets: [{
+        label: "Total rateado",
+        data: dataRateado,
+        borderColor: "#67e8f9",
+        backgroundColor: "rgba(103, 232, 249, 0.15)",
+        tension: 0.3,
+        fill: true,
+      }],
     },
     options: {
       responsive: true,
-      plugins: {
-        legend: { display: false },
-      },
+      plugins: { legend: { display: false } },
       scales: {
-        y: {
-          ticks: {
-            callback: (v) => "R$ " + v,
-          },
-        },
+        y: { ticks: { callback: (v) => "R$ " + v } },
       },
     },
   });
@@ -866,31 +658,22 @@ const renderCharts = () => {
     type: "pie",
     data: {
       labels: ["Curvelo", "Sete Lagoas"],
-      datasets: [
-        {
-          data: [state.calculo.brutoCurvelo, state.calculo.brutoSete],
-          backgroundColor: ["#4f46e5", "#06b6d4"],
-        },
-      ],
+      datasets: [{
+        data: [state.calculo.brutoCurvelo, state.calculo.brutoSete],
+        backgroundColor: ["#67e8f9", "#2563eb"],
+      }],
     },
-    options: {
-      responsive: true,
-    },
+    options: { responsive: true },
   });
 };
 
-// ==========================
-// PDF (3 PÁGINAS)
-// ==========================
 const exportPDF = async () => {
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF("p", "mm", "a4");
 
   await captureElementToPdfPage(pdf, "relatorio-tabela", 1);
-
   pdf.addPage();
   await captureElementToPdfPage(pdf, "relatorio-dashboard", 2);
-
   pdf.addPage();
   await captureElementToPdfPage(pdf, "relatorio-veiculos", 3);
 
@@ -909,9 +692,6 @@ const captureElementToPdfPage = async (pdf, elementId, pageNumber) => {
   pdf.addImage(imgData, "PNG", 10, 14, pdfWidth, pdfHeight);
 };
 
-// ==========================
-// START
-// ==========================
 window.addEventListener("load", () => {
   init();
 });
